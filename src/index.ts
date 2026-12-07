@@ -262,7 +262,7 @@ export class PDate {
 				seconds = Number(parts[8] ?? 0)
 				const msStr = parts[10]
 				miliseconds = msStr ? Number(msStr.padEnd(3, '0')) : 0
-				
+
 				this.engine = new Date(year, month, day, hours, minutes, seconds, miliseconds)
 				this.timezoneOffset = parseOffset(parts[11])
 				return this
@@ -332,7 +332,7 @@ export class PDate {
 			let minutes = 0
 			let seconds = 0
 			let matched = false
-			
+
 			const match1 = value.match(/^(\d{1,2})$/)
 			if (match1) {
 				hours = Number(match1[1])
@@ -369,15 +369,7 @@ export class PDate {
 		return this
 	}
 
-	daysDifference(other: PDate) {
-		return this.difference(other).days
-	}
-
-	minutesDifference(other: PDate) {
-		return this.difference(other).minutes
-	}
-
-	difference(other?: PDate) {
+	millisecondsDifference(other?: PDate) {
 		if (this.isInvalidDate || !this.engine) throw new Error(ERROR_MESSAGES.isInvalidDate)
 		let otherDate: PDate
 		if (other) {
@@ -387,15 +379,39 @@ export class PDate {
 			otherDate = new PDate
 		}
 
-		const result = new PDateDifference
-
 		const thisTime = this.timestamp
 		const otherTime = otherDate.timestamp
 		if (thisTime === undefined || otherTime === undefined) {
-			return result
+			return null
 		}
 
-		let value = Math.abs(thisTime - otherTime)
+		return Math.abs(thisTime - otherTime)
+	}
+
+	private unitDifference(unit: 'days' | 'hours' | 'minutes', other?: PDate, integerOnly?: boolean) {
+		const millisecondsDifference = this.millisecondsDifference(other)
+		if (millisecondsDifference == null) return null
+		const value = millisecondsDifference / UNITS_SCALE[unit]
+		return integerOnly ? Math.floor(value) : value
+	}
+
+	daysDifference(other?: PDate, { integerOnly }: { integerOnly?: boolean } = {}) {
+		return this.unitDifference('days', other, integerOnly)
+	}
+
+	hoursDifference(other?: PDate, { integerOnly }: { integerOnly?: boolean } = {}) {
+		return this.unitDifference('hours', other, integerOnly)
+	}
+
+	minutesDifference(other?: PDate, { integerOnly }: { integerOnly?: boolean } = {}) {
+		return this.unitDifference('minutes', other, integerOnly)
+	}
+
+	differenceParts(other?: PDate) {
+		const result = new PDateDifference
+		let value = this.millisecondsDifference(other)
+		if (value == null) return result
+
 		for (const unit of Object.keys(UNITS_SCALE) as Array<keyof typeof UNITS_SCALE>) {
 			result[unit] = Math.floor(value / UNITS_SCALE[unit])
 			value %= UNITS_SCALE[unit]
@@ -408,17 +424,17 @@ export class PDate {
 		if (this.isInvalidDate || !this.engine) return ''
 		let targetMask = mask ?? PDate.defaultMask
 		const offset = this.timezoneOffset
-		
+
 		const sign = offset >= 0 ? '+' : '-'
 		const absMinutes = Math.abs(offset)
 		const hours = Math.floor(absMinutes / 60)
 		const minutes = absMinutes % 60
-		
+
 		const tzStr = `${sign}${String(hours).padStart(2, '0')}`
 		const TZStr = `${sign}${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
-		
+
 		targetMask = targetMask.replace(/@tz/g, tzStr).replace(/@TZ/g, TZStr)
-		
+
 		return PUtilsDate.format(this.engine, targetMask, language ?? PDate.defaultLanguage)
 	}
 

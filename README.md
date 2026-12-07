@@ -137,11 +137,30 @@ date.day += 15 // Suma 15 días (desborda automáticamente al mes siguiente) -> 
 - `setClockTime(value)`: Establece la hora a partir de strings como `'15'`, `'1545'`, `'15:45:30'`, etc.
 
 ### Utilidades y comparación
-- `daysDifference(otherPDate): number`: Diferencia absoluta en días.
-- `minutesDifference(otherPDate): number`: Diferencia absoluta en minutos.
-- `difference(otherPDate?): PDateDifference`: Retorna un objeto con la descomposición detallada de la diferencia.
+- `millisecondsDifference(other?): number | null`: Diferencia absoluta en milisegundos.
+- `daysDifference(other?, { integerOnly? }): number | null`: Diferencia absoluta **total** en días.
+- `hoursDifference(other?, { integerOnly? }): number | null`: Diferencia absoluta **total** en horas.
+- `minutesDifference(other?, { integerOnly? }): number | null`: Diferencia absoluta **total** en minutos.
+- `differenceParts(other?): PDateDifference`: Retorna un objeto con la descomposición de la diferencia en `days`, `hours`, `minutes`, `seconds` y `milliseconds`, donde cada campo es solo la parte restante de su unidad.
 - `clone()`: Devuelve una copia exacta del objeto `PDate`.
 - `toDate()`: Devuelve una copia del objeto `Date` nativo interno.
+
+Todos los métodos de diferencia comparan contra la fecha y hora actual cuando se omite `other`, y lanzan un `Error` si alguna de las dos fechas es inválida. El resultado es siempre absoluto (no indica cuál fecha es anterior).
+
+Los métodos `daysDifference`, `hoursDifference` y `minutesDifference` devuelven el total en esa unidad, con decimales. Usa `{ integerOnly: true }` para truncar a entero:
+
+```javascript
+const a = new PDate('2026-06-24 08:00:00')
+const b = new PDate('2026-06-25 20:30:00') // 1 día, 12 horas y 30 minutos después
+
+a.daysDifference(b)                          // 1.5208333...
+a.daysDifference(b, { integerOnly: true })   // 1
+a.hoursDifference(b)                         // 36.5
+a.minutesDifference(b)                       // 2190
+
+// Descomposición por unidades
+a.differenceParts(b) // { days: 1, hours: 12, minutes: 30, seconds: 0, milliseconds: 0 }
+```
 
 ### Formateo con `toString(mask?, language?)`
 Permite formatear la fecha usando comodines y traduciendo textos. Soporta los siguientes comodines de formato:

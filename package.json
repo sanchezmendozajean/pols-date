@@ -1,6 +1,6 @@
 {
 	"name": "pols-date",
-	"version": "2.0.2",
+	"version": "3.0.0",
 	"main": "dist/index.js",
 	"module": "dist/index.js",
 	"types": "dist/index.d.ts",
@@ -28,6 +28,6 @@
 		"typescript-eslint": "^8.11.0"
 	},
 	"dependencies": {
-		"pols-utils": "^6.0.1"
+		"pols-utils": "^6.1.1"
 	}
 }
